@@ -1,4 +1,5 @@
-You may find an up to date example within repository demos/sslecho.
+You may find an up to date example in the openssl repository at
+[demos/sslecho](https://github.com/openssl/openssl/tree/master/demos/sslecho).
 
 The code below is a complete implementation of a minimal TLS server. The
 first thing we do is create an *SSL_CTX* or SSL context. This is created
