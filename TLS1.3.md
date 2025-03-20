@@ -105,8 +105,9 @@ number of TLSv1.3 ciphersuites.
 
 For example:
 
-\$ openssl s_server -cert mycert.pem -key mykey.pem -cipher ECDHE
--ciphersuites "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+```
+$ openssl s_server -cert mycert.pem -key mykey.pem -cipher ECDHE -ciphersuites "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+```
 
 This will configure OpenSSL to use any ECDHE based ciphersuites for
 TLSv1.2 and below. For TLSv1.3 the TLS_AES_256_GCM_SHA384 and
@@ -116,7 +117,9 @@ Note that all of the above applies to the "ciphers" command line
 application as well. This can sometimes lead to surprising results. For
 example this command:
 
-\$ openssl ciphers -s -v ECDHE
+```
+$ openssl ciphers -s -v ECDHE
+```
 
 Will list all the ciphersuites for TLSv1.2 and below that support ECDHE
 **and** additionally all of the default TLSv1.3 ciphersuites. Use the
@@ -141,8 +144,11 @@ in the first instance.
 In practice most clients will use X25519 or P-256 for their initial
 key_share. For maximum performance it is recommended that servers are
 configured to support at least those two groups and clients use one of
-those two for its initial key_share. This is the default case (OpenSSL
-clients will use X25519).
+those two for its initial key_share. As of [OpenSSL 3.5](https://github.com/openssl/openssl/blob/master/CHANGES.md#openssl-35):
+
+> The default TLS group list setting is now set to: `?*X25519MLKEM768 / ?*X25519:?secp256r1 / ?X448:?secp384r1:?secp521r1 / ?ffdhe2048:?ffdhe3072`
+>
+> This means two key shares (X25519MLKEM768 and X25519) will be sent by default by the TLS client. GOST groups and FFDHE groups larger than 3072 bits are no longer enabled by default.
 
 The group configuration also controls the allowed groups in TLSv1.2 and
 below. If applications have previously configured their groups in
