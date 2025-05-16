@@ -72,4 +72,4 @@ verify it's still accurate for the most recent release of OpenSSL.
   community may be edited or removed.
 * Repeated misuse of the wiki may result in a user's account being
   [blocked from participating in the OpenSSL GitHub
-  orgnaization](https://docs.github.com/en/communities/maintaining-your-safety-on-github/blocking-a-user-from-your-organization).
+  organization](https://docs.github.com/en/communities/maintaining-your-safety-on-github/blocking-a-user-from-your-organization).
