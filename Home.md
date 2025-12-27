@@ -7,7 +7,7 @@ community.
 
 ## Migrating content
 
-This wiki is hosted on GitHub and replaces the [a MediaWiki
+This wiki is hosted on GitHub and replaces a [MediaWiki
 wiki](https://wiki.openssl.org/index.php/Main_Page). While that site
 has plenty of useful information, many pages are no longer
 up-to-date. That said, if you see a page on the old wiki that's still
