@@ -18,10 +18,9 @@ the reference to their independent web sites here.* **In particular any
 donations or payments to any of these organizations will not be known
 to, seen by, or in any way benefit the OpenSSL project.**
 
-**To make a donation to the project directly go to our [github sponsors
+**To make a donation to the project directly go to our [GitHub sponsors
 page](https://github.com/sponsors/openssl). Alternatively consider
-becoming a [corporate
-sponsor](https://openssl-foundation.org/donate/corporate/).**
+[other ways to support the OpenSSL Foundation](https://openssl.foundation/donate/ways-to-give).**
 
 Use these OpenSSL derived products at your own risk; these products have
 not been evaluated or tested by the OpenSSL project.
