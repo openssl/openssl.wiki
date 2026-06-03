@@ -1,6 +1,3 @@
-* ** *** #+BEGIN_QUOTE
-1. * =/*[[url]]*/=
-#+END_QUOTE
 ## Binaries
 
 Some people have offered to provide OpenSSL binary distributions for
