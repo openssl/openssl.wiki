@@ -1,5 +1,3 @@
-# Triggering CI on a pull request
-
 The `/ci` comment command runs the nightly and other workflows that do not run
 automatically on each pull request. `/ci` is available to members of the openssl/committers team.
 
