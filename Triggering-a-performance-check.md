@@ -1,6 +1,6 @@
 The `/perf` comment command benchmarks a pull request on the OpenSSL performance
 lab and posts the comparison back on the pull request. `/perf` is available to
-members of the openssl/committers team.
+members of the [openssl/committers](https://github.com/orgs/openssl/teams/committers) team.
 
 The lab is a small, shared set of dedicated machines that also runs the nightly
 benchmarks behind [graph.openssl.org](https://graph.openssl.org). It runs one job
