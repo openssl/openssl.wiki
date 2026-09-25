@@ -22,26 +22,30 @@ Notes:
 
 Comment `/ci` on its own (or with a name that isn't recognised). The bot replies
 with the exact set of jobs allowed on that pull request's base branch. This is
-always the authoritative, current list — the list below is a convenience.
+always the authoritative, current list — the table below is a convenience.
 
 ## Available jobs
 
-- `ct-validation-daily`
-- `run-checker-daily`
-- `valgrind-daily`
-- `compiler-zoo`
-- `run-checker-merge`
-- `avx512-sde`
-- `os-zoo`
-- `aarch64-more-cross-compiles`
-- `riscv-more-cross-compiles`
-- `oss-fuzz`
-- `interop-tests`
+Which jobs are available depends on the pull request's **base branch**: each
+branch runs its own copy of the workflows, so a release branch offers only the
+jobs that exist on it. `/ci all` runs that branch's set.
 
-Which jobs are available depends on the pull request's **base branch**.
-Currently, pull requests targeting `master` can run the full set above; pull
-requests targeting a release branch get a reply saying dispatched CI is not yet
-enabled there — release-branch coverage is being rolled out.
+| Job                           | `master`, `openssl-4.1` | `openssl-4.0` | `openssl-3.6` | `openssl-3.5`, `openssl-3.4` |
+| ----------------------------- | :---------------------: | :-----------: | :-----------: | :--------------------------: |
+| `ct-validation-daily`         | ✓                       |               |               |                              |
+| `run-checker-daily`           | ✓                       | ✓             | ✓             | ✓                            |
+| `valgrind-daily`              | ✓                       | ✓             |               |                              |
+| `compiler-zoo`                | ✓                       | ✓             | ✓             | ✓                            |
+| `run-checker-merge`           | ✓                       | ✓             | ✓             | ✓                            |
+| `avx512-sde`                  | ✓                       |               |               |                              |
+| `os-zoo`                      | ✓                       | ✓             | ✓             | ✓                            |
+| `aarch64-more-cross-compiles` | ✓                       |               |               |                              |
+| `riscv-more-cross-compiles`   | ✓                       | ✓             | ✓             |                              |
+| `oss-fuzz`                    | ✓                       | ✓             | ✓             | ✓                            |
+| `interop-tests`               | ✓                       | ✓             | ✓             | ✓                            |
+
+Pull requests targeting any other branch (for example end-of-life release
+branches or `feature/*`) get a reply saying dispatched CI is not enabled there.
 
 ## Examples
 
@@ -68,6 +72,7 @@ enabled there — release-branch coverage is being rolled out.
   still in progress. Each `/ci` comment starts fresh runs.
 - **Closed and merged pull requests are ignored.** The head is not moving, so
   `/ci` does nothing there.
-- **CI also runs automatically on approval.** The same set of jobs is dispatched
-  automatically once a pull request has two committer approvals, against the
-  reviewed commit. Use `/ci` to run this coverage earlier, or to run it again.
+- **CI also runs automatically on approval.** The jobs available on the base
+  branch are dispatched automatically once a pull request has two committer
+  approvals, against the reviewed commit. Use `/ci` to run this coverage
+  earlier, or to run it again.
