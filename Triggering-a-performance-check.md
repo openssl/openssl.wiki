@@ -29,8 +29,12 @@ Notes:
   regression or an improvement (see below). Use `runs=1` to check that a change
   builds and runs on every platform in a few minutes, and the default for a
   verdict.
-- Only pull requests against `master` are currently accepted. A `/perf` on a
-  release-branch pull request gets a reply saying so.
+- Pull requests against `master` and against `feature/*` branches are accepted.
+  A `/perf` on a release-branch pull request gets a reply saying so.
+- A pull request against a feature branch is still compared with `master`: the
+  lab builds your head commit as pushed and measures it against the current
+  `master` tip. See [Feature branches](#feature-branches) below for what that
+  means for the numbers.
 
 ### Discovering the available benchmarks
 
@@ -48,7 +52,7 @@ full, current list of benchmark names. The default set is:
 - `handshake ossl_lib_ctx per thread`
 - `writeread tls`
 
-The full catalogue is the one the nightly runs use, currently 53 benchmarks
+The full catalogue is the one the nightly runs use, currently 55 benchmarks
 from [openssl/perftools](https://github.com/openssl/perftools).
 
 ## Examples
@@ -109,17 +113,30 @@ Each row is one `(platform, benchmark, threads)` tuple and shows:
   tuple in the nightly runs of the last 14 days. This is what "normal" looks
   like for that benchmark on that machine.
 - **verdict**: one of *regression*, *improvement*, *no change* or
-  *inconclusive*, explained below.
+  *inconclusive*, explained below. 🔴 marks a regression and 🟢 an improvement;
+  🟡 marks either one flagged *low confidence*, which never fails the check.
 
 The report opens with the two commits that were compared, the mode and repeat
-count, and how far the pull request's merge base is behind `master`. A pull
-request many days behind `master` is compared against a `master` that has moved;
-rebase for a cleaner comparison.
+count, and how far the pull request's merge base is behind the branch it
+targets. A pull request many days behind that branch does not carry what landed
+there since, so those changes show up in the comparison as if they were the
+pull request's; rebase for a cleaner comparison.
 
 The check-run concludes **failure** if any row is a regression that is not
 marked low confidence, **neutral** if anything is inconclusive and nothing is a
 confident regression, and **success** otherwise. Like `/ci`, this is
 informational and never blocks merging.
+
+### Feature branches
+
+A pull request against a `feature/*` branch is measured the same way: its head
+commit against the current `master` tip. Its head commit carries the feature
+branch as of the point the pull request was branched or last rebased, so the
+deltas include everything the feature branch has changed since it forked from
+`master`, not only the pull request's own change. The report says so in a note
+under the summary. To see only the pull request's effect, compare its report
+with a `/perf` run on another pull request against the same feature branch, or
+read the deltas relative to what the feature branch is already known to cost.
 
 ## Why a row is inconclusive
 
@@ -131,9 +148,10 @@ than *regression* in these cases:
   judge a difference against. Anything that moved is reported as *inconclusive
   (too few repeats)*. Re-run with the default repeat count for a verdict.
 - **Head is within the nightly range.** A regression requires the pull request's
-  build to be slower than *every* nightly `master` result of the last two weeks,
-  and an improvement faster than every one. If the head value sits inside that
-  range, the row is *no change (within nightly range)* however large the delta
+  build to be slower than *every* nightly `master` result of the last two weeks
+  by a clear margin (a few percent), and an improvement faster than every one by
+  the same margin. If the head value sits inside that range, or just past its
+  edge, the row is *no change (within nightly range)* however large the delta
   looks. Large deltas here usually mean the `master` build in this run came out
   unusually fast or slow, not that the pull request changed anything.
 - **Layout-sensitive benchmarks.** Some benchmarks, notably `evp_fetch`,
@@ -143,8 +161,10 @@ than *regression* in these cases:
   family's own nightly swing is *inconclusive (family steps up to N%)*.
 - **Known noisy tuples.** Tuples that the nightly alerting already treats as too
   noisy to judge, typically shared-context variants at 16 threads and above and
-  some Windows high-thread cases, are marked *low confidence*. A regression
-  there does not fail the check.
+  some Windows high-thread cases, are marked *low confidence*. So is any run
+  with more threads than the machine has hardware threads, such as 16 or 32
+  threads on the Mac minis, where the numbers reflect the scheduler more than
+  the code. A regression there does not fail the check.
 - **Direction disagrees.** The same-session delta points one way while the
   nightly range says the head is on the other side of normal. Neither reading
   wins.
