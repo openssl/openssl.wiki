@@ -12,3 +12,4 @@ Members of the [openssl/committers](https://github.com/orgs/openssl/teams/commit
 
 - [Triggering CI on a pull request](Triggering-CI-on-a-pull-request)
 - [Triggering a performance check](Triggering-a-performance-check)
+- [Merge queue: required candidate set](Merge-queue-required-candidate-set)
