@@ -115,6 +115,9 @@ Each row is one `(platform, benchmark, threads)` tuple and shows:
 - **verdict**: one of *regression*, *improvement*, *no change* or
   *inconclusive*, explained below. 🔴 marks a regression and 🟢 an improvement;
   🟡 marks either one flagged *low confidence*, which never fails the check.
+  *no change (within run spread ±N%)* means the delta was larger than 2% but
+  within twice the run's own spread for that row: the run was too noisy to
+  tell, which is not the same as nothing having moved.
 
 The report opens with the two commits that were compared, the mode and repeat
 count, and how far the pull request's merge base is behind the branch it
