@@ -17,6 +17,7 @@ Comment on the pull request with `/perf`:
 | `/perf <benchmark>, <benchmark>` | Run only the named benchmarks, same thread counts and repeats.                          |
 | `/perf all`                      | Run every benchmark at every thread count once. Takes about an hour.                    |
 | `… runs=N`                       | Set the repeat count, 1 to 20 (default 10). Ignored by `/perf all`, which always runs once. |
+| `… vs=master`                    | On a feature-branch pull request, compare with `master` instead of the feature branch. No effect on a pull request against `master`. |
 
 Notes:
 
@@ -31,10 +32,11 @@ Notes:
   verdict.
 - Pull requests against `master` and against `feature/*` branches are accepted.
   A `/perf` on a release-branch pull request gets a reply saying so.
-- A pull request against a feature branch is still compared with `master`: the
-  lab builds your head commit as pushed and measures it against the current
-  `master` tip. See [Feature branches](#feature-branches) below for what that
-  means for the numbers.
+- A pull request is compared with the current tip of the branch it targets:
+  `master`, or the feature branch for a `feature/*` pull request. Add
+  `vs=master` to compare a feature-branch pull request with `master` instead.
+  See [Feature branches](#feature-branches) below for what each means for the
+  numbers.
 
 ### Discovering the available benchmarks
 
@@ -73,13 +75,20 @@ from [openssl/perftools](https://github.com/openssl/perftools).
 /perf all
 ```
 
+```
+/perf vs=master
+```
+
 ## What happens
 
 1. The bot reacts to your comment and creates a **perf-lab** check-run on the
    pull request's head commit, first *Queued for the perf lab*, then *Running
    on the perf lab* once the machines are free.
-2. The lab builds two things on every platform: the current tip of `master`
-   and your pull request's head commit. It then runs the selected benchmarks,
+2. The lab builds two things on every platform: the current tip of the branch
+   your pull request is compared with (its target branch, or `master` with
+   `vs=master`) and your pull request's head commit. Both are built and
+   measured in the same session; nothing is precomputed. It then runs the
+   selected benchmarks,
    alternating between the two builds on every repeat, so that drift on the
    machine during the run affects both sides equally.
 3. When the run finishes, the check-run completes and the same report is posted
@@ -101,17 +110,21 @@ waits; nothing is lost.
 ## Reading the report
 
 Every value is a **cost per operation**, so **lower is better**. A positive
-delta means the pull request is slower than `master`.
+delta means the pull request is slower than the branch it is compared with,
+named on the report's **base** line.
 
 Each row is one `(platform, benchmark, threads)` tuple and shows:
 
-- **master** and **head**: the median over the repeats for each build. From 3
-  repeats up, `±` is the spread of that arm (median absolute deviation as a
-  share of the median). Below that the cell shows `n=1` or `n=2` instead.
-- **delta**: head relative to master, from the paired repeats.
-- **nightly range**: the lowest and highest values `master` produced for this
-  tuple in the nightly runs of the last 14 days. This is what "normal" looks
-  like for that benchmark on that machine.
+- **master** and **head**: the median over the repeats for each build. The
+  column labelled *master* is the baseline build, whichever branch that is.
+  From 3 repeats up, `±` is the spread of that arm (median absolute deviation
+  as a share of the median). Below that the cell shows `n=1` or `n=2` instead.
+- **delta**: head relative to the baseline, from the paired repeats.
+- **nightly range**: the lowest and highest values the baseline branch produced
+  for this tuple in the nightly runs of the last 14 days. This is what "normal"
+  looks like for that benchmark on that machine. Nightly runs exist for
+  `master` and the release branches only, so a feature-branch baseline shows
+  *n/a* here (see below).
 - **verdict**: one of *regression*, *improvement*, *no change* or
   *inconclusive*, explained below. 🔴 marks a regression and 🟢 an improvement;
   🟡 marks either one flagged *low confidence*, which never fails the check.
@@ -132,14 +145,26 @@ informational and never blocks merging.
 
 ### Feature branches
 
-A pull request against a `feature/*` branch is measured the same way: its head
-commit against the current `master` tip. Its head commit carries the feature
-branch as of the point the pull request was branched or last rebased, so the
-deltas include everything the feature branch has changed since it forked from
-`master`, not only the pull request's own change. The report says so in a note
-under the summary. To see only the pull request's effect, compare its report
-with a `/perf` run on another pull request against the same feature branch, or
-read the deltas relative to what the feature branch is already known to cost.
+A pull request against a `feature/*` branch is compared with the current tip of
+that feature branch, so the deltas show the pull request's own change. Two
+things differ from a pull request against `master`:
+
+- **No nightly range.** Feature branches have no nightly runs, so every row is
+  judged on the same-session comparison and the run's own spread alone, and is
+  marked *no nightly baseline*. The layout-sensitive and low-confidence rules
+  below still apply: how much a benchmark swings between builds, and how noisy
+  it is, are properties of the benchmark and the machine, so they are taken from
+  `master`'s nightly results. The report says so in a note under the summary.
+- **Staleness against the feature branch.** The merge-base line and the rebase
+  warning refer to the feature branch: what landed there since your pull request
+  was branched or last rebased shows up as if it were your change.
+
+`/perf vs=master` compares the same pull request head with the current `master`
+tip instead, which shows what the feature branch as a whole costs. Those deltas
+include everything the feature branch has changed since it forked from
+`master`, and everything `master` has gained since that the feature branch does
+not have, so they mean most right after the feature branch has been rebased on
+`master`. The report says so in a note under the summary.
 
 ## Why a row is inconclusive
 
@@ -191,6 +216,7 @@ honestly, not a finding.
 - **Results are informational.** The check-run never blocks merging. It is extra
   signal for reviewers, best used for changes to hot paths, locking, memory
   management or platform-specific code.
-- **Baselines are fresh.** Each run builds and measures the current `master` tip
-  alongside your commit, on the same machines, in the same hour. The nightly
-  range is a second reference, not the baseline.
+- **Baselines are fresh.** Each run builds and measures the current tip of the
+  branch your pull request is compared with alongside your commit, on the same
+  machines, in the same hour. The nightly range is a second reference, not the
+  baseline.
