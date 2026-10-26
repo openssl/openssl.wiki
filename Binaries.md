@@ -1,5 +1,28 @@
 ## Binaries
 
+### Windows installers from the OpenSSL Corporation
+
+The OpenSSL Corporation provides signed Windows installers for the
+**x64**, **x86** and **arm64** architectures. They are published on the
+[openssl/installer releases page](https://github.com/openssl/installer/releases).
+
+* Each release comes as an EXE and an MSI package.
+* The installers, `openssl.exe` and all installed DLLs are digitally
+  signed. Windows shows the publisher as *OpenSSL Software Services
+  Czech, s.r.o.*
+* x64 and x86 come in two flavours. `VS` bundles the Visual C++
+  redistributable. `hybridCRT` has no runtime dependency. arm64 is
+  `hybridCRT` only.
+* The installers can optionally install the FIPS provider. The `VS`
+  flavours offer the FIPS-validated version.
+* x64 and x86 run on Windows 7 / Server 2008 R2 and later. arm64 runs on
+  Windows 10, Windows 11 and Windows Server.
+
+See the [installer README](https://github.com/openssl/installer/blob/main/windows-installer/README.md)
+for the installation options and the command-line arguments.
+
+### Third-party distributions
+
 Some people have offered to provide OpenSSL binary distributions for
 selected operating systems. The condition to get a link here is that the
 link is stable and can provide continued support for OpenSSL for a
